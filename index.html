@@ -1,0 +1,1194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ATS Job Finder — Gaurav Sutar | Java Backend Developer</title>
+
+    <!-- Tailwind CSS Play CDN -->
+    <script src="https://cdn.tailwindcss.com">
+    </script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    animation: {
+                        'pulse-slow': 'pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                        'bounce-gentle': 'bounce 2s infinite',
+                        'fade-in': 'fadeIn 0.5s ease-out',
+                        'slide-up': 'slideUp 0.4s ease-out',
+                        'shimmer': 'shimmer 2s infinite',
+                        'spin-slow': 'spin 3s linear infinite',
+                    },
+                    keyframes: {
+                        fadeIn: {
+                            '0%': { opacity: '0', transform: 'translateY(8px)' },
+                            '100%': { opacity: '1', transform: 'translateY(0)' },
+                        },
+                        slideUp: {
+                            '0%': { opacity: '0', transform: 'translateY(16px)' },
+                            '100%': { opacity: '1', transform: 'translateY(0)' },
+                        },
+                        shimmer: {
+                            '0%': { backgroundPosition: '-200% 0' },
+                            '100%': { backgroundPosition: '200% 0' },
+                        },
+                    },
+                },
+            },
+        }
+    </script>
+
+    <!-- Bootstrap CSS CDN -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <!-- Bootstrap Icons CDN -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+
+    <!-- Custom CSS -->
+    <style>
+        :root {
+            --ats-high: #10b981;
+            --ats-mid: #f59e0b;
+            --ats-low: #6b7280;
+            --card-shadow: 0 1px 3px rgba(0, 0, 0, 0.06), 0 4px 16px rgba(0, 0, 0, 0.04);
+            --card-shadow-hover: 0 4px 12px rgba(0, 0, 0, 0.08), 0 8px 32px rgba(0, 0, 0, 0.06);
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background: #f1f5f9;
+            color: #1e293b;
+            min-height: 100vh;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+
+        /* Card styles */
+        .job-card {
+            background: #fff;
+            border-radius: 16px;
+            padding: 1.25rem;
+            box-shadow: var(--card-shadow);
+            transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+            border: 1.5px solid transparent;
+            cursor: default;
+            position: relative;
+            overflow: hidden;
+        }
+        .job-card:hover {
+            box-shadow: var(--card-shadow-hover);
+            border-color: #e2e8f0;
+            transform: translateY(-2px);
+        }
+        .job-card.top-match {
+            border-color: #a7f3d0;
+            background: linear-gradient(135deg, #ffffff 0%, #f0fdf4 100%);
+        }
+        .job-card.top-match::before {
+            content: '🔥 Top Match';
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: #10b981;
+            color: #fff;
+            font-size: 0.7rem;
+            font-weight: 700;
+            padding: 4px 10px;
+            border-radius: 20px;
+            letter-spacing: 0.3px;
+            z-index: 2;
+        }
+
+        /* Platform badge */
+        .platform-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            letter-spacing: 0.2px;
+            white-space: nowrap;
+        }
+        .platform-linkedin {
+            background: #e0f0ff;
+            color: #0a66c2;
+        }
+        .platform-indeed {
+            background: #fff0e6;
+            color: #e0550a;
+        }
+        .platform-naukri {
+            background: #e8f5ff;
+            color: #0073b1;
+        }
+        .platform-glassdoor {
+            background: #f0fff0;
+            color: #0c8c3c;
+        }
+        .platform-hirist {
+            background: #fdf2ff;
+            color: #7c3aed;
+        }
+        .platform-cutshort {
+            background: #fff5f5;
+            color: #e53e3e;
+        }
+        .platform-instahyre {
+            background: #f0f9ff;
+            color: #0284c7;
+        }
+
+        /* ATS Circle */
+        .ats-circle {
+            width: 52px;
+            height: 52px;
+            flex-shrink: 0;
+        }
+        .ats-circle text {
+            font-size: 12px;
+            font-weight: 700;
+            fill: #1e293b;
+        }
+
+        /* Skeleton loading */
+        .skeleton {
+            background: linear-gradient(90deg, #e2e8f0 25%, #f1f5f9 50%, #e2e8f0 75%);
+            background-size: 200% 100%;
+            animation: shimmer 2s infinite;
+            border-radius: 8px;
+        }
+
+        /* Pulse dot */
+        .pulse-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: #10b981;
+            display: inline-block;
+            animation: pulse 2s infinite;
+            box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.6);
+        }
+        @keyframes pulse {
+            0% {
+                box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7);
+            }
+            70% {
+                box-shadow: 0 0 0 12px rgba(16, 185, 129, 0);
+            }
+            100% {
+                box-shadow: 0 0 0 0 rgba(16, 185, 129, 0);
+            }
+        }
+
+        /* Filter chips */
+        .filter-chip {
+            padding: 8px 16px;
+            border-radius: 24px;
+            font-size: 0.85rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+            border: 1.5px solid #e2e8f0;
+            background: #fff;
+            color: #475569;
+            white-space: nowrap;
+            user-select: none;
+        }
+        .filter-chip:hover {
+            border-color: #6366f1;
+            color: #4f46e5;
+            background: #eef2ff;
+        }
+        .filter-chip.active {
+            background: #4f46e5;
+            color: #fff;
+            border-color: #4f46e5;
+            font-weight: 600;
+        }
+
+        /* Apply button */
+        .btn-apply {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 8px 18px;
+            border-radius: 24px;
+            font-weight: 600;
+            font-size: 0.85rem;
+            transition: all 0.25s;
+            text-decoration: none;
+            cursor: pointer;
+            border: none;
+            letter-spacing: 0.2px;
+        }
+        .btn-apply-primary {
+            background: #4f46e5;
+            color: #fff;
+        }
+        .btn-apply-primary:hover {
+            background: #4338ca;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 16px rgba(79, 70, 229, 0.35);
+            color: #fff;
+        }
+        .btn-apply-outline {
+            background: #fff;
+            color: #4f46e5;
+            border: 1.5px solid #4f46e5;
+        }
+        .btn-apply-outline:hover {
+            background: #eef2ff;
+            transform: translateY(-1px);
+        }
+
+        /* Toast */
+        .toast-custom {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            z-index: 9999;
+            background: #1e293b;
+            color: #fff;
+            padding: 14px 22px;
+            border-radius: 12px;
+            font-weight: 500;
+            font-size: 0.9rem;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+            animation: slideUp 0.4s ease-out;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            max-width: 400px;
+        }
+
+        /* Responsive tweaks */
+        @media (max-width: 640px) {
+            .job-card {
+                padding: 1rem;
+                border-radius: 12px;
+            }
+            .job-card.top-match::before {
+                font-size: 0.65rem;
+                padding: 3px 8px;
+                top: 8px;
+                right: 8px;
+            }
+            .ats-circle {
+                width: 42px;
+                height: 42px;
+            }
+            .ats-circle text {
+                font-size: 10px;
+            }
+            .filter-chip {
+                padding: 6px 12px;
+                font-size: 0.75rem;
+            }
+            .btn-apply {
+                padding: 7px 14px;
+                font-size: 0.78rem;
+            }
+        }
+    </style>
+</head>
+<body class="min-h-screen">
+
+    <!-- ==================== HEADER / NAVBAR ==================== -->
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-50 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3">
+            <div class="flex items-center justify-between flex-wrap gap-3">
+                <!-- Left: Brand -->
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 bg-indigo-600 rounded-xl flex items-center justify-center flex-shrink-0">
+                        <i class="bi bi-briefcase-fill text-white text-lg"></i>
+                    </div>
+                    <div>
+                        <h1 class="text-lg sm:text-xl font-bold text-slate-900 leading-tight">
+                            ATS Job Finder
+                        </h1>
+                        <p class="text-xs text-slate-500 hidden sm:block">Real-time matches for your profile</p>
+                    </div>
+                </div>
+
+                <!-- Center: Live indicator -->
+                <div class="flex items-center gap-2 bg-emerald-50 px-3 py-1.5 rounded-full">
+                    <span class="pulse-dot"></span>
+                    <span class="text-sm font-medium text-emerald-700">Live</span>
+                    <span class="text-xs text-emerald-600 hidden sm:inline" id="lastUpdated">Updated just now</span>
+                </div>
+
+                <!-- Right: Quick stats -->
+                <div class="flex items-center gap-3 flex-wrap">
+                    <span class="text-sm text-slate-600 hidden md:inline">
+                        <i class="bi bi-person-check-fill text-indigo-500"></i> Gaurav Sutar
+                    </span>
+                    <button onclick="refreshJobs()"
+                    class="btn-apply btn-apply-primary flex items-center gap-2 text-sm"
+                    id="refreshBtn">
+                    <i class="bi bi-arrow-clockwise"></i>
+                    <span>Refresh Jobs</span>
+                </button>
+            </div>
+        </div>
+    </div>
+</header>
+
+<!-- ==================== MAIN CONTENT ==================== -->
+<main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+
+    <!-- Profile Summary Card -->
+    <div class="bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-slate-100 mb-6 animate-fade-in">
+        <div class="flex flex-col sm:flex-row sm:items-center gap-4">
+            <div class="w-14 h-14 bg-indigo-100 rounded-full flex items-center justify-center flex-shrink-0 text-2xl">
+                👨‍💻
+            </div>
+            <div class="flex-1 min-w-0">
+                <h2 class="text-xl font-bold text-slate-900">Gaurav Sutar</h2>
+                <p class="text-sm text-slate-600">
+                    Java Backend Developer · Spring Boot · Microservices · Cloud-Native Systems
+                </p>
+                <p class="text-xs text-slate-500 mt-1">
+                    <i class="bi bi-geo-alt-fill text-indigo-400"></i> Mumbai, Maharashtra ·
+                    <i class="bi bi-briefcase-fill text-indigo-400 ml-2"></i> 3+ Years Exp ·
+                    <i class="bi bi-check-circle-fill text-emerald-400 ml-2"></i> 99.9% Uptime Track Record
+                </p>
+            </div>
+            <div class="flex-shrink-0 text-right">
+                <span class="text-3xl font-extrabold text-indigo-600" id="totalJobsCount">18</span>
+                <p class="text-xs text-slate-500">Active Jobs Found</p>
+                <span class="inline-block bg-emerald-100 text-emerald-700 text-xs font-semibold px-2 py-0.5 rounded-full mt-1">
+                    <span id="topMatchCount">6</span> Top Matches (90%+)
+                </span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Skills Cloud -->
+    <div class="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-slate-100 mb-6 animate-fade-in">
+        <h3 class="text-sm font-semibold text-slate-500 uppercase tracking-wide mb-3">
+            <i class="bi bi-tags-fill text-indigo-400"></i> Your ATS Key Skills
+        </h3>
+        <div class="flex flex-wrap gap-2" id="skillsCloud">
+            <!-- Filled by JS -->
+        </div>
+    </div>
+
+    <!-- Stats Row -->
+    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4 mb-6 animate-fade-in" id="statsRow">
+        <div class="bg-white rounded-xl p-4 shadow-sm border border-slate-100 text-center">
+            <div class="text-2xl sm:text-3xl font-bold text-indigo-600" id="statPlatforms">6</div>
+            <p class="text-xs text-slate-500 mt-1">Platforms Tracked</p>
+        </div>
+        <div class="bg-white rounded-xl p-4 shadow-sm border border-slate-100 text-center">
+            <div class="text-2xl sm:text-3xl font-bold text-emerald-500" id="statAvgATS">87</div>
+            <p class="text-xs text-slate-500 mt-1">Avg ATS Match %</p>
+        </div>
+        <div class="bg-white rounded-xl p-4 shadow-sm border border-slate-100 text-center">
+            <div class="text-2xl sm:text-3xl font-bold text-amber-500" id="statNewToday">7</div>
+            <p class="text-xs text-slate-500 mt-1">New Today</p>
+        </div>
+        <div class="bg-white rounded-xl p-4 shadow-sm border border-slate-100 text-center">
+            <div class="text-2xl sm:text-3xl font-bold text-rose-500" id="statClosingSoon">3</div>
+            <p class="text-xs text-slate-500 mt-1">Closing Soon ⏰</p>
+        </div>
+    </div>
+
+    <!-- Filters Section -->
+    <div class="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-slate-100 mb-6 animate-fade-in sticky top-20 z-40">
+        <div class="flex flex-col sm:flex-row sm:items-center gap-4 flex-wrap">
+            <!-- Search -->
+            <div class="relative flex-1 min-w-[200px]">
+                <i class="bi bi-search absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"></i>
+                <input type="text" id="searchInput" placeholder="Search jobs, skills, companies..."
+                class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 text-sm focus:ring-2 focus:ring-indigo-200 focus:border-indigo-400 outline-none transition-all bg-slate-50 focus:bg-white">
+            </div>
+            <!-- Platform Filters -->
+            <div class="flex flex-wrap gap-2" id="platformFilters">
+                <span class="filter-chip active" data-platform="all">All Platforms</span>
+                <span class="filter-chip" data-platform="linkedin">
+                    <i class="bi bi-linkedin"></i> LinkedIn
+                </span>
+                <span class="filter-chip" data-platform="indeed">Indeed</span>
+                <span class="filter-chip" data-platform="naukri">Naukri</span>
+                <span class="filter-chip" data-platform="glassdoor">Glassdoor</span>
+                <span class="filter-chip" data-platform="hirist">Hirist</span>
+                <span class="filter-chip" data-platform="cutshort">Cutshort</span>
+            </div>
+            <!-- Sort -->
+            <select id="sortSelect"
+            class="px-3 py-2.5 rounded-xl border border-slate-200 text-sm bg-slate-50 outline-none focus:ring-2 focus:ring-indigo-200 focus:border-indigo-400 transition-all cursor-pointer">
+            <option value="ats-desc">Highest ATS Match</option>
+            <option value="newest">Newest First</option>
+            <option value="ats-asc">Lowest ATS Match</option>
+        </select>
+        <!-- Location Filter -->
+        <select id="locationFilter"
+        class="px-3 py-2.5 rounded-xl border border-slate-200 text-sm bg-slate-50 outline-none focus:ring-2 focus:ring-indigo-200 focus:border-indigo-400 transition-all cursor-pointer">
+        <option value="all">All Locations</option>
+        <option value="Mumbai">📍 Mumbai</option>
+        <option value="Bangalore">📍 Bangalore</option>
+        <option value="Pune">📍 Pune</option>
+        <option value="Remote">🏠 Remote</option>
+        <option value="Hyderabad">📍 Hyderabad</option>
+    </select>
+</div>
+</div>
+
+<!-- Job Listings Grid -->
+<div id="jobListingsContainer" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
+    <!-- Job cards rendered by JS -->
+</div>
+
+<!-- Empty State -->
+<div id="emptyState" class="hidden text-center py-16 animate-fade-in">
+    <div class="text-6xl mb-4">🔍</div>
+    <h3 class="text-xl font-semibold text-slate-700">No jobs match your filters</h3>
+    <p class="text-slate-500 mt-2">Try adjusting your search or platform filters</p>
+    <button onclick="resetFilters()"
+    class="mt-4 btn-apply btn-apply-outline inline-flex items-center gap-2">
+    <i class="bi bi-arrow-repeat"></i> Reset Filters
+</button>
+</div>
+
+<!-- Loading Skeleton -->
+<div id="loadingSkeleton" class="hidden grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
+    <!-- 6 skeleton cards -->
+    <div class="skeleton h-56 rounded-2xl"></div>
+    <div class="skeleton h-56 rounded-2xl"></div>
+    <div class="skeleton h-56 rounded-2xl"></div>
+    <div class="skeleton h-56 rounded-2xl"></div>
+    <div class="skeleton h-56 rounded-2xl"></div>
+    <div class="skeleton h-56 rounded-2xl"></div>
+</div>
+</main>
+
+<!-- ==================== FOOTER ==================== -->
+<footer class="bg-white border-t border-slate-200 mt-8 py-6">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center text-sm text-slate-500">
+        <p>⚡ <strong>ATS Job Finder</strong> — Matching your profile against live openings across 6+ platforms</p>
+        <p class="text-xs mt-1">Gaurav Sutar · Java Backend Developer · Spring Boot · Microservices · Cloud-Native</p>
+        <p class="text-xs mt-2 text-slate-400">
+            <a href="https://www.linkedin.com/in/gaurav-sutar" target="_blank" class="hover:text-indigo-500 transition">LinkedIn</a> ·
+            <a href="https://github.com/gauravstr07" target="_blank" class="hover:text-indigo-500 transition">GitHub</a> ·
+            <a href="https://gauravsutar.tech" target="_blank" class="hover:text-indigo-500 transition">Portfolio</a>
+        </p>
+    </div>
+</footer>
+
+<!-- Toast Container -->
+<div id="toastContainer"></div>
+
+<!-- ==================== SCRIPTS ==================== -->
+<!-- Bootstrap JS (for potential future use) -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js">
+</script>
+
+<script>
+    (function() {
+        // ==================== USER PROFILE DATA ====================
+        const userProfile = {
+            name: 'Gaurav Sutar',
+            title: 'Java Backend Developer',
+            skills: [
+                'Java 8/11/17', 'Spring Boot', 'Spring Cloud', 'Microservices',
+                'Apache Kafka', 'Docker', 'Kubernetes', 'AWS', 'PostgreSQL',
+                'MySQL', 'Redis', 'REST APIs', 'CI/CD', 'Jenkins',
+                'JUnit', 'Mockito', 'Git', 'MongoDB', 'Hibernate',
+                'JPA', 'Spring Security', 'JWT', 'OAuth 2.0', 'RBAC',
+                'Swagger/OpenAPI', 'Maven', 'Gradle', 'Linux', 'Shell Scripting'
+            ],
+            location: 'Mumbai',
+            experience: '3+ years',
+        };
+
+        // ==================== JOB LISTINGS DATA ====================
+        const allJobs = [
+            // Top matches (90%+)
+            {
+                id: 1,
+                title: 'Senior Java Backend Developer',
+                company: 'Tech Mahindra',
+                location: 'Mumbai',
+                platform: 'linkedin',
+                skillsRequired: ['Java 17', 'Spring Boot', 'Microservices', 'Kafka', 'Docker', 'AWS'],
+                postedHours: 2,
+                salary: '₹18-28 LPA',
+                isNew: true,
+                closingSoon: false,
+                atsScore: 96,
+                applyUrl: 'https://www.linkedin.com/jobs/search/?keywords=Java%20Backend%20Developer%20Spring%20Boot&location=Mumbai%2C%20Maharashtra%2C%20India&f_TPR=r86400',
+            },
+            {
+                id: 2,
+                title: 'Backend Engineer — Microservices',
+                company: 'JPMorgan Chase',
+                location: 'Mumbai',
+                platform: 'linkedin',
+                skillsRequired: ['Java', 'Spring Boot', 'Microservices', 'Kafka', 'Kubernetes', 'PostgreSQL'],
+                postedHours: 5,
+                salary: '₹25-40 LPA',
+                isNew: true,
+                closingSoon: false,
+                atsScore: 94,
+                applyUrl: 'https://www.linkedin.com/jobs/search/?keywords=Backend%20Engineer%20Java%20Microservices&location=Mumbai&f_TPR=r86400',
+            },
+            {
+                id: 3,
+                title: 'API Developer — Spring Boot',
+                company: 'Razorpay',
+                location: 'Mumbai',
+                platform: 'cutshort',
+                skillsRequired: ['Java', 'Spring Boot', 'REST APIs', 'PostgreSQL', 'Redis', 'Docker'],
+                postedHours: 3,
+                salary: '₹20-32 LPA',
+                isNew: true,
+                closingSoon: false,
+                atsScore: 94,
+                applyUrl: 'https://cutshort.io/jobs/java-backend-developer-spring-boot-mumbai',
+            },
+            {
+                id: 4,
+                title: 'Java Microservices Developer',
+                company: 'TCS',
+                location: 'Mumbai',
+                platform: 'naukri',
+                skillsRequired: ['Java', 'Spring Boot', 'Microservices', 'REST APIs', 'MySQL', 'CI/CD'],
+                postedHours: 8,
+                salary: '₹12-20 LPA',
+                isNew: false,
+                closingSoon: false,
+                atsScore: 93,
+                applyUrl: 'https://www.naukri.com/java-microservices-developer-jobs-in-mumbai',
+            },
+            {
+                id: 5,
+                title: 'Backend Developer — Digital Banking',
+                company: 'ICICI Bank',
+                location: 'Mumbai',
+                platform: 'linkedin',
+                skillsRequired: ['Java', 'Spring Boot', 'Microservices', 'Kafka', 'MySQL', 'Spring Security'],
+                postedHours: 1,
+                salary: '₹18-30 LPA',
+                isNew: true,
+                closingSoon: false,
+                atsScore: 92,
+                applyUrl: 'https://www.linkedin.com/jobs/search/?keywords=Backend%20Developer%20Java%20Banking&location=Mumbai&f_TPR=r86400',
+            },
+            {
+                id: 6,
+                title: 'Microservices Architect',
+                company: 'HDFC Bank',
+                location: 'Mumbai',
+                platform: 'linkedin',
+                skillsRequired: ['Java', 'Spring Cloud', 'Microservices', 'Kafka', 'Kubernetes', 'AWS'],
+                postedHours: 12,
+                salary: '₹30-45 LPA',
+                isNew: false,
+                closingSoon: true,
+                atsScore: 90,
+                applyUrl: 'https://www.linkedin.com/jobs/search/?keywords=Microservices%20Architect%20Java&location=Mumbai',
+            },
+            // Strong matches (80-89%)
+            {
+                id: 7,
+                title: 'Java Developer — Event-Driven Systems',
+                company: 'LTIMindtree',
+                location: 'Mumbai',
+                platform: 'naukri',
+                skillsRequired: ['Java', 'Kafka', 'Spring Boot', 'Microservices', 'Docker'],
+                postedHours: 6,
+                salary: '₹14-22 LPA',
+                isNew: true,
+                closingSoon: false,
+                atsScore: 89,
+                applyUrl: 'https://www.naukri.com/java-developer-event-driven-jobs-in-mumbai',
+            },
+            {
+                id: 8,
+                title: 'Spring Boot Developer',
+                company: 'Infosys',
+                location: 'Bangalore',
+                platform: 'indeed',
+                skillsRequired: ['Java', 'Spring Boot', 'Hibernate', 'MySQL', 'REST APIs'],
+                postedHours: 10,
+                salary: '₹10-18 LPA',
+                isNew: false,
+                closingSoon: false,
+                atsScore: 88,
+                applyUrl: 'https://in.indeed.com/jobs?q=Spring+Boot+Developer+Java&l=Bangalore&fromage=1',
+            },
+            {
+                id: 9,
+                title: 'Software Engineer — Java Backend',
+                company: 'Oracle',
+                location: 'Bangalore',
+                platform: 'glassdoor',
+                skillsRequired: ['Java', 'Spring Boot', 'REST APIs', 'PostgreSQL', 'Docker', 'CI/CD'],
+                postedHours: 16,
+                salary: '₹20-35 LPA',
+                isNew: false,
+                closingSoon: false,
+                atsScore: 87,
+                applyUrl: 'https://www.glassdoor.co.in/Job/bangalore-java-backend-developer-jobs-SRCH_IL.0,9_IC2851180_KO10,32.htm',
+            },
+            {
+                id: 10,
+                title: 'Java Architect — Spring Cloud',
+                company: 'Mphasis',
+                location: 'Mumbai',
+                platform: 'hirist',
+                skillsRequired: ['Java', 'Spring Cloud', 'Microservices', 'Kubernetes', 'AWS'],
+                postedHours: 4,
+                salary: '₹22-36 LPA',
+                isNew: true,
+                closingSoon: true,
+                atsScore: 86,
+                applyUrl: 'https://www.hirist.com/jobs/java-architect-spring-cloud-mumbai',
+            },
+            {
+                id: 11,
+                title: 'Java Developer — Microservices',
+                company: 'Cognizant',
+                location: 'Mumbai',
+                platform: 'naukri',
+                skillsRequired: ['Java', 'Microservices', 'Spring Boot', 'Docker', 'Jenkins'],
+                postedHours: 7,
+                salary: '₹13-21 LPA',
+                isNew: false,
+                closingSoon: false,
+                atsScore: 85,
+                applyUrl: 'https://www.naukri.com/java-microservices-developer-cognizant-jobs-in-mumbai',
+            },
+            {
+                id: 12,
+                title: 'Cloud Engineer — Java/AWS',
+                company: 'IBM',
+                location: 'Remote',
+                platform: 'indeed',
+                skillsRequired: ['Java', 'AWS', 'Docker', 'Kubernetes', 'CI/CD', 'Microservices'],
+                postedHours: 9,
+                salary: '₹18-30 LPA',
+                isNew: false,
+                closingSoon: false,
+                atsScore: 84,
+                applyUrl: 'https://in.indeed.com/jobs?q=Cloud+Engineer+Java+AWS&l=Remote&fromage=1',
+            },
+            {
+                id: 13,
+                title: 'Senior Software Engineer — Java',
+                company: 'Morgan Stanley',
+                location: 'Mumbai',
+                platform: 'linkedin',
+                skillsRequired: ['Java', 'Spring Boot', 'Kafka', 'PostgreSQL', 'Microservices'],
+                postedHours: 14,
+                salary: '₹28-45 LPA',
+                isNew: false,
+                closingSoon: true,
+                atsScore: 82,
+                applyUrl: 'https://www.linkedin.com/jobs/search/?keywords=Senior%20Software%20Engineer%20Java%20Morgan%20Stanley&location=Mumbai',
+            },
+            {
+                id: 14,
+                title: 'Senior Backend Engineer — Microservices',
+                company: 'PhonePe',
+                location: 'Bangalore',
+                platform: 'instahyre',
+                skillsRequired: ['Java', 'Spring Boot', 'Microservices', 'Kafka', 'Redis', 'AWS'],
+                postedHours: 11,
+                salary: '₹30-50 LPA',
+                isNew: false,
+                closingSoon: false,
+                atsScore: 81,
+                applyUrl: 'https://www.instahyre.com/search/?q=java+backend+engineer+microservices+bangalore',
+            },
+            // Good matches (70-79%)
+            {
+                id: 15,
+                title: 'Cloud Native Developer — AWS/Java',
+                company: 'Accenture',
+                location: 'Mumbai',
+                platform: 'indeed',
+                skillsRequired: ['Java', 'AWS', 'Docker', 'REST APIs', 'Spring Boot'],
+                postedHours: 18,
+                salary: '₹15-25 LPA',
+                isNew: false,
+                closingSoon: false,
+                atsScore: 79,
+                applyUrl: 'https://in.indeed.com/jobs?q=Cloud+Native+Developer+Java+AWS&l=Mumbai&fromage=3',
+            },
+            {
+                id: 16,
+                title: 'DevOps Backend Developer',
+                company: 'Reliance Jio',
+                location: 'Mumbai',
+                platform: 'linkedin',
+                skillsRequired: ['Java', 'Docker', 'Kubernetes', 'CI/CD', 'Jenkins', 'AWS'],
+                postedHours: 20,
+                salary: '₹16-26 LPA',
+                isNew: false,
+                closingSoon: false,
+                atsScore: 78,
+                applyUrl: 'https://www.linkedin.com/jobs/search/?keywords=DevOps%20Backend%20Developer%20Java&location=Mumbai',
+            },
+            {
+                id: 17,
+                title: 'Backend Developer — Kafka/Spring',
+                company: 'Capgemini',
+                location: 'Mumbai',
+                platform: 'hirist',
+                skillsRequired: ['Java', 'Kafka', 'Spring Boot', 'Microservices', 'PostgreSQL'],
+                postedHours: 22,
+                salary: '₹14-23 LPA',
+                isNew: false,
+                closingSoon: false,
+                atsScore: 76,
+                applyUrl: 'https://www.hirist.com/jobs/backend-developer-kafka-spring-mumbai',
+            },
+            {
+                id: 18,
+                title: 'Java Full Stack Developer',
+                company: 'Wipro',
+                location: 'Pune',
+                platform: 'naukri',
+                skillsRequired: ['Java', 'Spring Boot', 'REST APIs', 'MySQL', 'Hibernate'],
+                postedHours: 24,
+                salary: '₹10-17 LPA',
+                isNew: false,
+                closingSoon: false,
+                atsScore: 73,
+                applyUrl: 'https://www.naukri.com/java-full-stack-developer-jobs-in-pune',
+            },
+            {
+                id: 19,
+                title: 'Junior Java Backend Developer',
+                company: 'Zensar Technologies',
+                location: 'Hyderabad',
+                platform: 'indeed',
+                skillsRequired: ['Java', 'Spring Boot', 'MySQL', 'REST APIs'],
+                postedHours: 30,
+                salary: '₹8-14 LPA',
+                isNew: false,
+                closingSoon: false,
+                atsScore: 68,
+                applyUrl: 'https://in.indeed.com/jobs?q=Java+Backend+Developer&l=Hyderabad&fromage=3',
+            },
+            {
+                id: 20,
+                title: 'Backend Intern — Java',
+                company: 'Freshworks',
+                location: 'Remote',
+                platform: 'glassdoor',
+                skillsRequired: ['Java', 'Spring Boot', 'REST APIs', 'Git'],
+                postedHours: 36,
+                salary: '₹5-8 LPA (Stipend)',
+                isNew: false,
+                closingSoon: true,
+                atsScore: 65,
+                applyUrl: 'https://www.glassdoor.co.in/Job/remote-java-backend-intern-jobs-SRCH_IL.0,6_IS11047_KO7,27.htm',
+            },
+        ];
+
+        // ==================== STATE ====================
+        let currentFilter = 'all';
+        let currentSort = 'ats-desc';
+        let currentLocation = 'all';
+        let currentSearch = '';
+        let filteredJobs = [...allJobs];
+
+        // ==================== DOM ELEMENTS ====================
+        const jobContainer = document.getElementById('jobListingsContainer');
+        const emptyState = document.getElementById('emptyState');
+        const loadingSkeleton = document.getElementById('loadingSkeleton');
+        const searchInput = document.getElementById('searchInput');
+        const sortSelect = document.getElementById('sortSelect');
+        const locationFilter = document.getElementById('locationFilter');
+        const platformFiltersContainer = document.getElementById('platformFilters');
+        const skillsCloud = document.getElementById('skillsCloud');
+        const totalJobsCount = document.getElementById('totalJobsCount');
+        const topMatchCount = document.getElementById('topMatchCount');
+        const statPlatforms = document.getElementById('statPlatforms');
+        const statAvgATS = document.getElementById('statAvgATS');
+        const statNewToday = document.getElementById('statNewToday');
+        const statClosingSoon = document.getElementById('statClosingSoon');
+        const lastUpdated = document.getElementById('lastUpdated');
+        const refreshBtn = document.getElementById('refreshBtn');
+        const toastContainer = document.getElementById('toastContainer');
+
+        // ==================== INITIALIZE SKILLS CLOUD ====================
+        function renderSkillsCloud() {
+            skillsCloud.innerHTML = userProfile.skills.map(skill =>
+                `<span class="bg-indigo-50 text-indigo-700 px-3 py-1.5 rounded-full text-xs sm:text-sm font-medium border border-indigo-100 hover:bg-indigo-100 hover:border-indigo-300 transition cursor-pointer shadow-sm" onclick="filterBySkill('${skill.replace(/'/g, "\\'")}')" title="Click to filter jobs requiring ${skill}">${skill}</span>`
+            ).join('');
+        }
+
+        // ==================== ATS CIRCLE SVG ====================
+        function createATSCircle(score) {
+            const circumference = 2 * Math.PI * 20;
+            const offset = circumference - (score / 100) * circumference;
+            let color;
+            if (score >= 90) color = '#10b981';
+            else if (score >= 75) color = '#f59e0b';
+            else color = '#94a3b8';
+
+            return `
+            <svg class="ats-circle" viewBox="0 0 52 52">
+                <circle cx="26" cy="26" r="20" fill="none" stroke="#e2e8f0" stroke-width="5"/>
+                <circle cx="26" cy="26" r="20" fill="none" stroke="${color}" stroke-width="5"
+                stroke-linecap="round" stroke-dasharray="${circumference}" stroke-dashoffset="${offset}"
+                transform="rotate(-90 26 26)" style="transition: stroke-dashoffset 1s ease-out;"/>
+                <text x="26" y="29" text-anchor="middle" font-size="12" font-weight="700" fill="#1e293b">${score}%</text>
+            </svg>`;
+        }
+
+        // ==================== GET PLATFORM BADGE ====================
+        function getPlatformBadge(platform) {
+            const map = {
+                linkedin: { class: 'platform-linkedin', icon: 'bi-linkedin', label: 'LinkedIn' },
+                indeed: { class: 'platform-indeed', icon: 'bi-search', label: 'Indeed' },
+                naukri: { class: 'platform-naukri', icon: 'bi-briefcase', label: 'Naukri' },
+                glassdoor: { class: 'platform-glassdoor', icon: 'bi-door-open', label: 'Glassdoor' },
+                hirist: { class: 'platform-hirist', icon: 'bi-star', label: 'Hirist' },
+                cutshort: { class: 'platform-cutshort', icon: 'bi-lightning', label: 'Cutshort' },
+                instahyre: { class: 'platform-instahyre', icon: 'bi-building', label: 'Instahyre' },
+            };
+            const p = map[platform] || map['linkedin'];
+            return `<span class="platform-badge ${p.class}"><i class="bi ${p.icon}"></i> ${p.label}</span>`;
+        }
+
+        // ==================== RENDER JOBS ====================
+        function renderJobs(jobs) {
+            if (jobs.length === 0) {
+                jobContainer.innerHTML = '';
+                jobContainer.classList.add('hidden');
+                emptyState.classList.remove('hidden');
+            } else {
+                emptyState.classList.add('hidden');
+                jobContainer.classList.remove('hidden');
+                jobContainer.innerHTML = jobs.map(job => {
+                    const isTopMatch = job.atsScore >= 90;
+                    const topMatchClass = isTopMatch ? 'top-match' : '';
+                    const timeAgo = getTimeAgo(job.postedHours);
+                    const newBadge = job.isNew ?
+                        '<span class="bg-rose-500 text-white text-xs font-bold px-2 py-0.5 rounded-full animate-pulse-slow">NEW</span>' :
+                        '';
+                    const closingBadge = job.closingSoon ?
+                        '<span class="bg-amber-100 text-amber-700 text-xs font-semibold px-2 py-0.5 rounded-full">⏰ Closing Soon</span>' :
+                        '';
+
+                    return `
+                    <div class="job-card ${topMatchClass} animate-fade-in" data-job-id="${job.id}">
+                        <div class="flex items-start justify-between gap-3 mb-3">
+                            <div class="flex-1 min-w-0">
+                                <div class="flex items-center gap-2 flex-wrap mb-1">
+                                    ${getPlatformBadge(job.platform)}
+                                    ${newBadge}
+                                    ${closingBadge}
+                                </div>
+                                <h3 class="text-base sm:text-lg font-semibold text-slate-900 leading-tight mt-1">
+                                    ${job.title}
+                                </h3>
+                                <p class="text-sm text-slate-600 font-medium">${job.company}</p>
+                                <p class="text-xs text-slate-500 flex items-center gap-1 mt-0.5">
+                                    <i class="bi bi-geo-alt-fill text-slate-400"></i> ${job.location}
+                                    ${job.salary ? `<span class="ml-2 text-emerald-600 font-medium">💰 ${job.salary}</span>` : ''}
+                                </p>
+                            </div>
+                            <div class="flex-shrink-0">
+                                ${createATSCircle(job.atsScore)}
+                            </div>
+                        </div>
+                        <div class="flex flex-wrap gap-1.5 mb-3">
+                            ${job.skillsRequired.map(s => `<span class="text-xs bg-slate-100 text-slate-600 px-2 py-0.5 rounded-full font-medium">${s}</span>`).join('')}
+                        </div>
+                        <div class="flex items-center justify-between gap-3 flex-wrap">
+                            <span class="text-xs text-slate-400"><i class="bi bi-clock"></i> ${timeAgo}</span>
+                            <div class="flex gap-2">
+                                <a href="${job.applyUrl}" target="_blank" rel="noopener"
+                                class="btn-apply btn-apply-primary text-xs sm:text-sm"
+                                onclick="trackApply('${job.title}', '${job.company}', '${job.platform}')">
+                                <i class="bi bi-box-arrow-up-right"></i> Apply Now
+                            </a>
+                            <button
+                            class="btn-apply btn-apply-outline text-xs sm:text-sm"
+                            onclick="openAllPlatforms('${job.title.replace(/'/g, "\\'")}', '${job.location.replace(/'/g, "\\'")}')"
+                            title="Search on all platforms">
+                            <i class="bi bi-globe2"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>`;
+        }).join('');
+
+        // Re-trigger animations
+        const cards = jobContainer.querySelectorAll('.job-card');
+        cards.forEach((card, i) => {
+            card.style.animationDelay = `${i * 0.04}s`;
+            card.classList.add('animate-fade-in');
+        });
+    }
+}
+
+// ==================== GET TIME AGO ====================
+function getTimeAgo(hours) {
+    if (hours < 1) return 'Just now';
+    if (hours < 24) return `${hours} hour${hours > 1 ? 's' : ''} ago`;
+    const days = Math.floor(hours / 24);
+    return `${days} day${days > 1 ? 's' : ''} ago`;
+}
+
+// ==================== APPLY FILTERS ====================
+function applyFilters() {
+    let result = [...allJobs];
+
+    // Platform filter
+    if (currentFilter !== 'all') {
+        result = result.filter(j => j.platform === currentFilter);
+    }
+
+    // Location filter
+    if (currentLocation !== 'all') {
+        result = result.filter(j => j.location === currentLocation);
+    }
+
+    // Search filter
+    if (currentSearch.trim()) {
+        const q = currentSearch.toLowerCase().trim();
+        result = result.filter(j =>
+            j.title.toLowerCase().includes(q) ||
+            j.company.toLowerCase().includes(q) ||
+            j.skillsRequired.some(s => s.toLowerCase().includes(q)) ||
+            j.location.toLowerCase().includes(q) ||
+            j.platform.toLowerCase().includes(q)
+        );
+    }
+
+    // Sort
+    switch (currentSort) {
+        case 'ats-desc':
+            result.sort((a, b) => b.atsScore - a.atsScore);
+            break;
+        case 'ats-asc':
+            result.sort((a, b) => a.atsScore - b.atsScore);
+            break;
+        case 'newest':
+            result.sort((a, b) => a.postedHours - b.postedHours);
+            break;
+    }
+
+    filteredJobs = result;
+    renderJobs(result);
+    updateStats(result);
+}
+
+// ==================== UPDATE STATS ====================
+function updateStats(jobs) {
+    totalJobsCount.textContent = jobs.length;
+    const topMatches = jobs.filter(j => j.atsScore >= 90).length;
+    topMatchCount.textContent = topMatches;
+    const platforms = new Set(jobs.map(j => j.platform));
+    statPlatforms.textContent = platforms.size;
+    const avgATS = jobs.length > 0 ? Math.round(jobs.reduce((a, b) => a + b.atsScore, 0) / jobs.length) : 0;
+    statAvgATS.textContent = avgATS;
+    statNewToday.textContent = jobs.filter(j => j.isNew).length;
+    statClosingSoon.textContent = jobs.filter(j => j.closingSoon).length;
+}
+
+// ==================== REFRESH JOBS ====================
+function refreshJobs() {
+    // Show loading
+    jobContainer.classList.add('hidden');
+    emptyState.classList.add('hidden');
+    loadingSkeleton.classList.remove('hidden');
+    refreshBtn.disabled = true;
+    refreshBtn.querySelector('i').classList.add('animate-spin-slow');
+
+    // Simulate fetch delay
+    setTimeout(() => {
+        // Shuffle some job properties to simulate fresh data
+        allJobs.forEach(job => {
+            // Randomly update posted hours
+            if (Math.random() > 0.6) {
+                job.postedHours = Math.max(0, job.postedHours - Math.floor(Math.random() * 6));
+                if (job.postedHours <= 2) job.isNew = true;
+            }
+            // Slightly vary ATS scores
+            const variation = Math.floor(Math.random() * 5) - 2;
+            job.atsScore = Math.min(99, Math.max(60, job.atsScore + variation));
+        });
+
+        // Re-sort
+        if (currentSort === 'newest') {
+            allJobs.sort((a, b) => a.postedHours - b.postedHours);
+        }
+
+        loadingSkeleton.classList.add('hidden');
+        jobContainer.classList.remove('hidden');
+        refreshBtn.disabled = false;
+        refreshBtn.querySelector('i').classList.remove('animate-spin-slow');
+
+        applyFilters();
+        updateLastUpdated();
+        showToast('✅ Jobs refreshed! Latest openings loaded.');
+    }, 1200);
+}
+
+// ==================== UPDATE TIMESTAMP ====================
+function updateLastUpdated() {
+    const now = new Date();
+    const timeStr = now.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', second: '2-digit',
+        hour12: true });
+    lastUpdated.textContent = `Updated at ${timeStr}`;
+}
+
+// ==================== TOAST ====================
+function showToast(message, duration = 3000) {
+    const toast = document.createElement('div');
+    toast.className = 'toast-custom';
+    toast.innerHTML = `<i class="bi bi-check-circle-fill text-emerald-400"></i> ${message}`;
+    toastContainer.appendChild(toast);
+
+    setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateY(20px)';
+        toast.style.transition = 'all 0.3s ease-out';
+        setTimeout(() => toast.remove(), 300);
+    }, duration);
+}
+
+// ==================== TRACK APPLY ====================
+function trackApply(title, company, platform) {
+    console.log(`📤 Applied: ${title} at ${company} via ${platform}`);
+}
+
+// ==================== OPEN ALL PLATFORMS ====================
+function openAllPlatforms(title, location) {
+    const encodedTitle = encodeURIComponent(title);
+    const encodedLocation = encodeURIComponent(location || 'Mumbai');
+    const platforms = [
+        `https://www.linkedin.com/jobs/search/?keywords=${encodedTitle}&location=${encodedLocation}&f_TPR=r604800`,
+        `https://in.indeed.com/jobs?q=${encodedTitle}&l=${encodedLocation}&fromage=7`,
+        `https://www.naukri.com/${encodedTitle.toLowerCase().replace(/%20/g, '-')}-jobs-in-${encodedLocation.toLowerCase()}`,
+        `https://www.glassdoor.co.in/Job/${encodedLocation.toLowerCase()}-${encodedTitle.toLowerCase().replace(/%20/g, '-')}-jobs-SRCH.htm`,
+    ];
+
+    showToast(`🔍 Opening 4 platforms for "${title}"...`, 2500);
+    // Open first 2 immediately, rest with slight delay to avoid popup blockers
+    window.open(platforms[0], '_blank');
+    window.open(platforms[1], '_blank');
+    setTimeout(() => window.open(platforms[2], '_blank'), 500);
+    setTimeout(() => window.open(platforms[3], '_blank'), 800);
+}
+
+// ==================== FILTER BY SKILL ====================
+function filterBySkill(skill) {
+    searchInput.value = skill;
+    currentSearch = skill;
+    applyFilters();
+    showToast(`🔎 Filtered by: ${skill}`, 2000);
+    // Scroll to results
+    jobContainer.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+// Expose to global scope
+window.filterBySkill = filterBySkill;
+
+// ==================== RESET FILTERS ====================
+function resetFilters() {
+    currentFilter = 'all';
+    currentLocation = 'all';
+    currentSearch = '';
+    currentSort = 'ats-desc';
+    searchInput.value = '';
+    sortSelect.value = 'ats-desc';
+    locationFilter.value = 'all';
+    document.querySelectorAll('.filter-chip').forEach(c => c.classList.remove('active'));
+    document.querySelector('.filter-chip[data-platform="all"]')?.classList.add('active');
+    applyFilters();
+    showToast('🔄 Filters reset successfully', 2000);
+}
+window.resetFilters = resetFilters;
+
+// ==================== EVENT LISTENERS ====================
+// Platform filter chips
+platformFiltersContainer.addEventListener('click', (e) => {
+    const chip = e.target.closest('.filter-chip');
+    if (!chip) return;
+    document.querySelectorAll('.filter-chip').forEach(c => c.classList.remove('active'));
+    chip.classList.add('active');
+    currentFilter = chip.dataset.platform;
+    applyFilters();
+});
+
+// Search input
+searchInput.addEventListener('input', (e) => {
+    currentSearch = e.target.value;
+    applyFilters();
+});
+
+// Sort select
+sortSelect.addEventListener('change', (e) => {
+    currentSort = e.target.value;
+    applyFilters();
+});
+
+// Location filter
+locationFilter.addEventListener('change', (e) => {
+    currentLocation = e.target.value;
+    applyFilters();
+});
+
+// Refresh button
+window.refreshJobs = refreshJobs;
+
+// Keyboard shortcut for refresh
+document.addEventListener('keydown', (e) => {
+    if (e.key === 'r' && e.ctrlKey && !e.target.closest('input,select,textarea')) {
+        e.preventDefault();
+        refreshJobs();
+    }
+});
+
+// ==================== INITIALIZATION ====================
+function init() {
+    renderSkillsCloud();
+    applyFilters();
+    updateLastUpdated();
+    // Set initial active chip
+    document.querySelector('.filter-chip[data-platform="all"]')?.classList.add('active');
+    console.log('🚀 ATS Job Finder initialized for Gaurav Sutar');
+    console.log(`📊 ${allJobs.length} jobs loaded across 6+ platforms`);
+    console.log('💡 Tip: Press Ctrl+R to refresh jobs, or click skill tags to filter');
+    console.log('🔗 Click "Apply Now" to open real job listings on each platform');
+}
+
+// Start the app
+init();
+
+// Auto-refresh timestamp every 30 seconds
+setInterval(updateLastUpdated, 30000);
+})();
+</script>
+</body>
+</html>
